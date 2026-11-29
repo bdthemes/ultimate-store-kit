@@ -113,10 +113,11 @@ class Module extends Ultimate_Store_Kit_Module_Base {
         $variation_id = isset($_POST['variation_id']) ? absint($_POST['variation_id']) : 0;
         $quantity = isset($_POST['quantity']) ? absint($_POST['quantity']) : 1;
 
-        // Get product and validate
+        // Get product and validate. A missing product gets the same answer as one
+        // the visitor may not buy, so the endpoint does not reveal which ids exist.
         $product = \wc_get_product($product_id);
-        if (!$product) {
-            \wp_send_json_error(['message' => 'Product not found']);
+        if (!$product || !$this->can_add_to_cart($product)) {
+            \wp_send_json_error(['message' => \__('Sorry, this product cannot be purchased.', 'ultimate-store-kit')]);
             return;
         }
 
@@ -158,16 +159,22 @@ class Module extends Ultimate_Store_Kit_Module_Base {
                     return;
                 }
 
-                // Add to cart with verified data
-                $cart_item_key = \WC()->cart->add_to_cart(
+                // Add to cart with verified data. WooCommerce's own add-to-cart
+                // handlers run this validation first; extensions use it to refuse
+                // items (quantity rules, purchase restrictions) with a notice.
+                $passed_validation = \apply_filters('woocommerce_add_to_cart_validation', true, $product_id, $quantity, $variation_id, $variation_data);
+
+                $cart_item_key = $passed_validation ? \WC()->cart->add_to_cart(
                     $product_id,
                     $quantity,
                     $variation_id,
                     $variation_data
-                );
+                ) : false;
             } else {
                 // Simple product
-                $cart_item_key = \WC()->cart->add_to_cart($product_id, $quantity);
+                $passed_validation = \apply_filters('woocommerce_add_to_cart_validation', true, $product_id, $quantity);
+
+                $cart_item_key = $passed_validation ? \WC()->cart->add_to_cart($product_id, $quantity) : false;
             }
 
             if ($cart_item_key) {
@@ -200,12 +207,40 @@ class Module extends Ultimate_Store_Kit_Module_Base {
                 ]);
             }
         } catch (\Exception $e) {
+            // WooCommerce turns its own add-to-cart failures into the notices
+            // handled above. Anything thrown this far is internal (another
+            // plugin's hook, the mini-cart render), and its text can name
+            // files, tables or queries, so it is not sent to the visitor.
             \wp_send_json_error([
-                'message' => $e->getMessage()
+                'message' => \__('Sorry, the product could not be added to your cart. Please try again.', 'ultimate-store-kit')
             ]);
         }
 
         exit;
+    }
+
+    /**
+     * Whether a visitor may add this product through `usk_add_to_cart`.
+     *
+     * WooCommerce's cart only asks whether the product is purchasable: published
+     * (or editable by this user, for a variation its parent too) and priced. It
+     * does not ask for the product's password, so a password-protected product
+     * could be added without it. Catalog visibility is not checked, as in
+     * WooCommerce's own add-to-cart handlers: a hidden product can still be
+     * bought from its link, and a grid may list it on purpose.
+     *
+     * A variation is judged by its parent, which carries the password; the
+     * variation itself must still be purchasable.
+     *
+     * @param \WC_Product $product Product, or variation, posted to the endpoint.
+     * @return bool
+     */
+    private function can_add_to_cart($product) {
+        $shop_product = $product->get_parent_id() ? \wc_get_product($product->get_parent_id()) : $product;
+
+        return $shop_product
+            && !\post_password_required($shop_product->get_id())
+            && $product->is_purchasable();
     }
 
 
