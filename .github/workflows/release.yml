@@ -27,7 +27,20 @@ jobs:
         with:
           php-version: "8.2"
           extensions: mbstring, curl, zip
-          tools: wp-cli
+
+      # setup-php's "tools: wp-cli" stopped installing WP-CLI ("Could not setup wp-cli"), which
+      # failed the make-pot step of `npm run publish`. Install the pinned phar from WP-CLI's own
+      # GitHub release instead, checked against the SHA-512 published with it.
+      - name: Install WP-CLI
+        env:
+          WP_CLI_VERSION: "2.12.0"
+        run: |
+          base="https://github.com/wp-cli/wp-cli/releases/download/v${WP_CLI_VERSION}"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/wp-cli.phar" "$base/wp-cli-${WP_CLI_VERSION}.phar"
+          expected=$(curl -fsSL --retry 3 "$base/wp-cli-${WP_CLI_VERSION}.phar.sha512" | cut -d' ' -f1)
+          echo "${expected}  $RUNNER_TEMP/wp-cli.phar" | sha512sum -c -
+          sudo install -m 0755 "$RUNNER_TEMP/wp-cli.phar" /usr/local/bin/wp
+          wp --version
 
       - name: Install NPM Dependencies
         run: npm ci
