@@ -767,7 +767,7 @@ class Product_Review_Carousel extends Module_Base {
                             <?php if ($settings['show_author']): ?>
                                 <div class="usk-author-name">
                                     <span><?php esc_html_e('purchase by', 'ultimate-store-kit'); ?></span>
-                                    <?php printf('<a href="%2$s">%1$s</a>', ultimate_store_kit_escape_shortcode_brackets(esc_html($comment->comment_author)), esc_url(get_the_author_meta('url'))); ?>
+                                    <?php printf('<a href="%2$s">%1$s</a>', ultimate_store_kit_escape_shortcode_brackets(esc_html($comment->comment_author)), ultimate_store_kit_escape_shortcode_brackets(esc_url(get_the_author_meta('url')))); ?>
                                 </div>
                             <?php endif; ?>
                         </div>
