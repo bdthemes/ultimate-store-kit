@@ -1057,7 +1057,15 @@
 
                 ?>
         <div class="woocommerce-order-details">
-            <?php do_action( 'woocommerce_order_details_before_order_table', $order ); ?>
+            <?php
+            // WooCommerce and other plugins print text the customer typed on the
+            // order hooks below (checkout field values, item meta, addresses), and
+            // this output runs through do_shortcode() with the_content: their square
+            // brackets become entities, outside <script> and <style>.
+            ob_start();
+            do_action( 'woocommerce_order_details_before_order_table', $order );
+            echo ultimate_store_kit_escape_shortcode_brackets_in_html( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hook output, brackets turned into entities.
+            ?>
 
             <h2 class="woocommerce-order-details__title"><?php esc_html_e( 'Order details', 'ultimate-store-kit' ); ?></h2>
 
@@ -1074,6 +1082,8 @@
 
                 <tbody>
                     <?php
+                        // Item meta can hold text the customer typed (add-on fields).
+                        ob_start();
                         do_action( 'woocommerce_order_details_before_order_table_items', $order );
 
                                 foreach ( $order_items as $item_id => $item ) {
@@ -1093,6 +1103,7 @@
                                 }
 
                                 do_action( 'woocommerce_order_details_after_order_table_items', $order );
+                                echo ultimate_store_kit_escape_shortcode_brackets_in_html( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce template and hook output, brackets turned into entities.
                             ?>
                 </tbody>
 
@@ -1116,15 +1127,21 @@
                             <th><?php esc_html_e( 'Note:', 'ultimate-store-kit' ); ?></th>
                             <td><?php
                             // The customer writes the note, and the_content runs shortcodes after Elementor.
-                            echo wp_kses_post( nl2br( wptexturize( ultimate_store_kit_escape_shortcode_brackets( $order->get_customer_note() ) ) ) ); ?></td>
+                            // Brackets become entities after kses, which decodes them in attribute values.
+                            echo ultimate_store_kit_escape_shortcode_brackets( wp_kses_post( nl2br( wptexturize( $order->get_customer_note() ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() output, brackets turned into entities. ?></td>
                         </tr>
                     <?php endif; ?>
                 </tfoot>
             </table>
-            <?php do_action( 'woocommerce_order_details_after_order_table', $order ); ?>
+            <?php
+            ob_start();
+            do_action( 'woocommerce_order_details_after_order_table', $order );
+            echo ultimate_store_kit_escape_shortcode_brackets_in_html( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hook output, brackets turned into entities.
+            ?>
         </div>
 
         <?php
+            ob_start();
             /**
                      * Action hook fired after the order details.
                      *
@@ -1132,6 +1149,7 @@
                      * @param WC_Order $order Order data.
                      */
                     do_action( 'woocommerce_after_order_details', $order );
+                    echo ultimate_store_kit_escape_shortcode_brackets_in_html( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hook output, brackets turned into entities.
                 }
 
             public function thank_you_order_confirmation( $order ) {?>
@@ -1200,16 +1218,18 @@
                         <h2 class="woocommerce-column__title"><?php esc_html_e( 'Billing address', 'ultimate-store-kit' ); ?></h2>
 
                         <address>
-                            <?php echo wp_kses_post( $order->get_formatted_billing_address( esc_html__( 'N/A', 'ultimate-store-kit' ) ) ); ?>
+                            <?php
+                            // The customer types the address, and the_content runs shortcodes after Elementor.
+                            echo ultimate_store_kit_escape_shortcode_brackets( wp_kses_post( $order->get_formatted_billing_address( esc_html__( 'N/A', 'ultimate-store-kit' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() output, brackets turned into entities. ?>
 
                             <?php
                             if ( $order->get_billing_phone() ): ?>
-                                <p class="woocommerce-customer-details--phone"><?php echo esc_html( $order->get_billing_phone() ); ?></p>
+                                <p class="woocommerce-customer-details--phone"><?php echo ultimate_store_kit_escape_shortcode_brackets( esc_html( $order->get_billing_phone() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_html() output, brackets turned into entities. ?></p>
                             <?php endif; ?>
 
                             <?php
                             if ( $order->get_billing_email() ): ?>
-                                <p class="woocommerce-customer-details--email"><?php echo esc_html( $order->get_billing_email() ); ?></p>
+                                <p class="woocommerce-customer-details--email"><?php echo ultimate_store_kit_escape_shortcode_brackets( esc_html( $order->get_billing_email() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_html() output, brackets turned into entities. ?></p>
                             <?php endif; ?>
                         </address>
 
@@ -1221,10 +1241,10 @@
                         <div class="woocommerce-column woocommerce-column--2 woocommerce-column--shipping-address col-2">
                             <h2 class="woocommerce-column__title"><?php esc_html_e( 'Shipping address', 'ultimate-store-kit' ); ?></h2>
                             <address>
-                                <?php echo wp_kses_post( $order->get_formatted_shipping_address( esc_html__( 'N/A', 'ultimate-store-kit' ) ) ); ?>
+                                <?php echo ultimate_store_kit_escape_shortcode_brackets( wp_kses_post( $order->get_formatted_shipping_address( esc_html__( 'N/A', 'ultimate-store-kit' ) ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses_post() output, brackets turned into entities. ?>
                                 <?php
                                 if ( $order->get_shipping_phone() ): ?>
-                                    <p class="woocommerce-customer-details--phone"><?php echo esc_html( $order->get_shipping_phone() ); ?></p>
+                                    <p class="woocommerce-customer-details--phone"><?php echo ultimate_store_kit_escape_shortcode_brackets( esc_html( $order->get_shipping_phone() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- esc_html() output, brackets turned into entities. ?></p>
                                 <?php endif; ?>
                             </address>
                         </div><!-- /.col-2 -->
@@ -1232,7 +1252,13 @@
 
                 <?php endif; ?>
 
-                <?php do_action( 'woocommerce_order_details_after_customer_details', $order ); ?>
+                <?php
+                // WooCommerce prints the block checkout's additional fields here, the
+                // customer's text, so their square brackets become entities as above.
+                ob_start();
+                do_action( 'woocommerce_order_details_after_customer_details', $order );
+                echo ultimate_store_kit_escape_shortcode_brackets_in_html( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Hook output, brackets turned into entities.
+                ?>
 
             </div>
             <?php
