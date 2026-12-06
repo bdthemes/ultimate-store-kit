@@ -39,6 +39,58 @@ if ( ! function_exists( 'ultimate_store_kit_escape_shortcode_brackets' ) ) {
 	}
 }
 
+if ( ! function_exists( 'ultimate_store_kit_escape_shortcode_brackets_in_html' ) ) {
+	/**
+	 * Turn the square brackets in rendered HTML into entities, except inside
+	 * <script> and <style>.
+	 *
+	 * For widgets that print what WooCommerce and other plugins render for an
+	 * order, the cart or the checkout: item meta, the billing and shipping
+	 * addresses, checkout field values, notices. Customers type that text.
+	 * WooCommerce's own pages print it without running shortcodes, but Elementor
+	 * output is part of the_content, where core's do_shortcode() pass would run
+	 * any [shortcode] in it. The entities parse back to the same characters in
+	 * text and attribute values, so the page and its DOM do not change. Script
+	 * and style bodies are raw text, where an entity would not be decoded, so
+	 * they are left as they are.
+	 *
+	 * Run it on the final markup, after any wp_kses_post(): kses decodes
+	 * character references inside attribute values.
+	 *
+	 * @param string $html Rendered HTML.
+	 * @return string
+	 */
+	function ultimate_store_kit_escape_shortcode_brackets_in_html( $html ) {
+		$html = (string) $html;
+
+		if ( false === strpos( $html, '[' ) && false === strpos( $html, ']' ) ) {
+			return $html;
+		}
+
+		$out    = '';
+		$offset = 0;
+		$length = strlen( $html );
+
+		// Escape the text between <script> and <style> elements, keep their bodies.
+		// A plain scan, not one regex over the bodies, so a long inline script
+		// cannot hit the PCRE backtrack limit.
+		while ( $offset < $length && preg_match( '#<(script|style)\b#i', $html, $open, PREG_OFFSET_CAPTURE, $offset ) ) {
+			$start = $open[0][1];
+			$end   = $length; // An unclosed element runs to the end, as in a browser.
+
+			if ( preg_match( '#</' . $open[1][0] . '[\s/>]#i', $html, $close, PREG_OFFSET_CAPTURE, $start ) ) {
+				$gt  = strpos( $html, '>', $close[0][1] );
+				$end = false === $gt ? $length : $gt + 1;
+			}
+
+			$out   .= ultimate_store_kit_escape_shortcode_brackets( substr( $html, $offset, $start - $offset ) ) . substr( $html, $start, $end - $start );
+			$offset = $end;
+		}
+
+		return $out . ultimate_store_kit_escape_shortcode_brackets( (string) substr( $html, $offset ) );
+	}
+}
+
 if ( ! function_exists( 'ultimate_store_kit_document_author_can' ) ) {
 	/**
 	 * Whether the author of the Elementor document being rendered has a capability.

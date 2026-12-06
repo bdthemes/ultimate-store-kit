@@ -1283,11 +1283,16 @@ class Mini_Cart extends Module_Base {
 								<?php } else { ?>
 									<div class="usk-mini-cart-products woocommerce-mini-cart cart woocommerce-cart-form__contents">
 										<?php
+										// Item data can hold text the customer typed (add-on fields), and
+										// this output runs through do_shortcode() with the_content: its square
+										// brackets become entities, outside <script> and <style>.
+										ob_start();
 										do_action( 'woocommerce_before_mini_cart_contents' );
 										foreach ( $cart_items as $cart_item_key => $cart_item ) {
 											$this->ultimate_store_kit_render_mini_cart_item( $cart_item_key, $cart_item );
 										}
 										do_action( 'woocommerce_mini_cart_contents' );
+										echo ultimate_store_kit_escape_shortcode_brackets_in_html( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce item and hook output, brackets turned into entities.
 										?>
 									</div>
 									<div class="usk-mini-cart-content-footer">

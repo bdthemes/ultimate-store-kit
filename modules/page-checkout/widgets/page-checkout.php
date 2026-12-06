@@ -990,14 +990,24 @@ class Page_Checkout extends Module_Base
                         </label>
                     </h3>
                     <div class="shipping_address">
-                        <?php do_action('woocommerce_before_checkout_shipping_form', $checkout); ?>
+                        <?php
+                        // The fields hold the customer's text (posted, saved or from the
+                        // session), and this output runs through do_shortcode() with
+                        // the_content: its square brackets become entities, outside
+                        // <script> and <style>.
+                        ob_start();
+                        do_action('woocommerce_before_checkout_shipping_form', $checkout);
+                        ?>
                         <div class="woocommerce-shipping-fields__field-wrapper">
                             <?php $fields = $checkout->get_checkout_fields('shipping');
                             foreach ($fields as $key => $field) {
                                 woocommerce_form_field($key, $field, $checkout->get_value($key));
                             } ?>
                         </div>
-                        <?php do_action('woocommerce_after_checkout_shipping_form', $checkout); ?>
+                        <?php
+                        do_action('woocommerce_after_checkout_shipping_form', $checkout);
+                        echo ultimate_store_kit_escape_shortcode_brackets_in_html(ob_get_clean()); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce field and hook output, brackets turned into entities.
+                        ?>
                     </div>
                 <?php endif;
                 ?>
@@ -1031,7 +1041,14 @@ class Page_Checkout extends Module_Base
                         ?>
                     </h3>
                 <?php endif; ?>
-                <?php do_action('woocommerce_before_checkout_billing_form', $checkout); ?>
+                <?php
+                // The fields hold the customer's text (posted, saved or from the
+                // session), and this output runs through do_shortcode() with
+                // the_content: its square brackets become entities, outside
+                // <script> and <style>.
+                ob_start();
+                do_action('woocommerce_before_checkout_billing_form', $checkout);
+                ?>
 
                 <div class="woocommerce-billing-fields__field-wrapper">
                     <?php $fields = $checkout->get_checkout_fields('billing');
@@ -1041,7 +1058,10 @@ class Page_Checkout extends Module_Base
 
                 </div>
 
-                <?php do_action('woocommerce_after_checkout_billing_form', $checkout); ?>
+                <?php
+                do_action('woocommerce_after_checkout_billing_form', $checkout);
+                echo ultimate_store_kit_escape_shortcode_brackets_in_html(ob_get_clean()); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce field and hook output, brackets turned into entities.
+                ?>
 
             </div>
 
@@ -1067,7 +1087,11 @@ class Page_Checkout extends Module_Base
 
                     <?php endif; ?>
 
-                    <?php do_action('woocommerce_before_checkout_registration_form', $checkout); ?>
+                    <?php
+                    // Posted account fields come back here, so their brackets become entities too.
+                    ob_start();
+                    do_action('woocommerce_before_checkout_registration_form', $checkout);
+                    ?>
 
                     <?php if ($checkout->get_checkout_fields('account')): ?>
 
@@ -1080,7 +1104,10 @@ class Page_Checkout extends Module_Base
 
                     <?php endif; ?>
 
-                    <?php do_action('woocommerce_after_checkout_registration_form', $checkout); ?>
+                    <?php
+                    do_action('woocommerce_after_checkout_registration_form', $checkout);
+                    echo ultimate_store_kit_escape_shortcode_brackets_in_html(ob_get_clean()); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce field and hook output, brackets turned into entities.
+                    ?>
                 </div>
             <?php endif; ?>
         </div>
@@ -1100,7 +1127,14 @@ class Page_Checkout extends Module_Base
                 ?>
             </h3>
             <div id="order_review" class="woocommerce-checkout-review-order">
-                <?php do_action('woocommerce_checkout_before_order_review'); ?>
+                <?php
+                // Cart item data and, on the order-pay page, order item meta can hold
+                // text the customer typed (add-on fields), and this output runs through
+                // do_shortcode() with the_content: its square brackets become entities,
+                // outside <script> and <style>.
+                ob_start();
+                do_action('woocommerce_checkout_before_order_review');
+                ?>
                 <?php
                 global $wp;
                 if (isset($wp->query_vars['order-pay'])) {
@@ -1111,7 +1145,10 @@ class Page_Checkout extends Module_Base
 
                 ?>
             </div>
-            <?php do_action('woocommerce_checkout_after_order_review'); ?>
+            <?php
+            do_action('woocommerce_checkout_after_order_review');
+            echo ultimate_store_kit_escape_shortcode_brackets_in_html(ob_get_clean()); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce template and hook output, brackets turned into entities.
+            ?>
         </div>
         <?php
     }

@@ -1486,7 +1486,12 @@ class Page_Single extends Module_Base {
         ?>
         <div class="usk-page-single">
             <?php ultimate_store_kit_setup_quantity_buttons(); // this is for quantity plus minus button ?>
-            <?php echo do_shortcode('[product_page id="' . $product_id . '"]'); ?>
+            <?php
+            // The product page lists visitors' reviews and refills the review form
+            // from the commenter's cookies. Its own shortcodes have run already, and
+            // this output runs through do_shortcode() again with the_content: the
+            // square brackets left in it become entities, outside <script> and <style>.
+            echo ultimate_store_kit_escape_shortcode_brackets_in_html( do_shortcode( '[product_page id="' . $product_id . '"]' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce shortcode output, brackets turned into entities. ?>
         </div>
         <?php
     }

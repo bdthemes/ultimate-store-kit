@@ -1575,6 +1575,12 @@ class Page_Cart extends Module_Base {
 		$show_quantity = $this->is_column_visible( $settings, 'show_quantity' );
 		$show_subtotal = $this->is_column_visible( $settings, 'show_subtotal' );
 
+		// All of this is WooCommerce output for the visitor's own cart, which holds
+		// text they typed: item data from add-on fields, notices that repeat a
+		// coupon code, the shipping destination and calculator. This output runs
+		// through do_shortcode() with the_content: its square brackets become
+		// entities, outside <script> and <style>.
+		ob_start();
 		?>
 
 		<div class="usk-page-cart">
@@ -1767,5 +1773,7 @@ class Page_Cart extends Module_Base {
 			</div>
 		</div>
 
-	<?php }
+	<?php
+		echo ultimate_store_kit_escape_shortcode_brackets_in_html( ob_get_clean() ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WooCommerce template and hook output, brackets turned into entities.
+	}
 }

@@ -385,6 +385,11 @@ The following libraries are shipped under `/src/vendor` and `/assets/vendor`. Wh
 
 == Changelog ==
 
+= 4.1.5 [7th December 2026] =
+
+* Fixed: Customer text in the order, checkout, cart, mini cart and single product widgets no longer runs shortcodes
+* Fixed: Review widgets encode shortcode brackets in the author link
+
 = 4.1.4 [29th November 2026] =
 
 * Updated: Admin offer banner now shows the BdThemes Combo Bundle deal
