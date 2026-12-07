@@ -2,7 +2,7 @@
 Contributors: bdthemes, selimmw, abutalib, maudud, sohanurrahman, arafatakashakku, shamim496
 Donate link: https://bdthemes.com/
 Tags: elementor addons, woocommerce builder, woocommerce store builder, edd store builder, woocommerce widget
-Stable tag: 4.1.4
+Stable tag: 4.1.5
 Requires PHP: 7.4
 Requires at least: 6.8
 Tested up to: 7.1
