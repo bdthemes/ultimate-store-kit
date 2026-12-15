@@ -2,7 +2,7 @@
 Contributors: bdthemes, selimmw, abutalib, maudud, sohanurrahman, arafatakashakku, shamim496
 Donate link: https://bdthemes.com/
 Tags: elementor addons, woocommerce builder, woocommerce store builder, edd store builder, woocommerce widget
-Stable tag: 4.1.5
+Stable tag: 4.1.6
 Requires PHP: 7.4
 Requires at least: 6.8
 Tested up to: 7.1
@@ -384,6 +384,10 @@ The following libraries are shipped under `/src/vendor` and `/assets/vendor`. Wh
 * Slick Modal 5.0 — https://codecanyon.net/item/slick-modal-css3-powered-popups/12335988
 
 == Changelog ==
+
+= 4.1.6 [15th December 2026] =
+
+* Fixed: Customer text in widgets no longer runs shortcodes when Elementor's Element Caching is on
 
 = 4.1.5 [7th December 2026] =
 
