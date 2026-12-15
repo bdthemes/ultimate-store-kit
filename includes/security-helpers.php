@@ -34,12 +34,18 @@ if ( ! function_exists( 'ultimate_store_kit_escape_shortcode_brackets' ) ) {
 	 * The references are hexadecimal on purpose. Every do_shortcode() pass ends by
 	 * turning &#91; and &#93; back into brackets, and Elementor's element cache
 	 * renders widgets inside such a pass, so decimal ones would run in the next.
+	 * For the same reason brackets that arrive already written as decimal references
+	 * are converted too, zero-padded or without the semicolon (kses adds it).
 	 *
 	 * @param string $text Visitor-supplied text.
 	 * @return string
 	 */
 	function ultimate_store_kit_escape_shortcode_brackets( $text ) {
-		return str_replace( [ '[', ']' ], [ '&#x5B;', '&#x5D;' ], (string) $text );
+		return (string) preg_replace(
+			[ '/\[|&#0*+91(?![0-9]);?/', '/\]|&#0*+93(?![0-9]);?/' ],
+			[ '&#x5B;', '&#x5D;' ],
+			(string) $text
+		);
 	}
 }
 
@@ -67,7 +73,7 @@ if ( ! function_exists( 'ultimate_store_kit_escape_shortcode_brackets_in_html' )
 	function ultimate_store_kit_escape_shortcode_brackets_in_html( $html ) {
 		$html = (string) $html;
 
-		if ( false === strpos( $html, '[' ) && false === strpos( $html, ']' ) ) {
+		if ( false === strpbrk( $html, '[]' ) && false === strpos( $html, '&#' ) ) {
 			return $html;
 		}
 
