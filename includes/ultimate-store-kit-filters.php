@@ -105,3 +105,9 @@ if (!function_exists('ultimate_store_kit_module_asset_depends')) {
         return (array) apply_filters('ultimate_store_kit/module/asset_depends', $depends, $type, $module_id);
     }
 }
+
+// WooCommerce builds a simple product's add-to-cart URL from the current request
+// URL, and esc_url() keeps [ and ] when the query repeats the site address. The
+// product widgets, and the WooCommerce templates they call, print that URL into
+// Elementor output, which do_shortcode() scans afterwards.
+add_filter('woocommerce_product_add_to_cart_url', 'ultimate_store_kit_escape_url_shortcode_brackets', 99);
