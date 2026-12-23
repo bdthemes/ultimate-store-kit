@@ -385,9 +385,11 @@ The following libraries are shipped under `/src/vendor` and `/assets/vendor`. Wh
 
 == Changelog ==
 
-= 4.1.6 [15th December 2026] =
+= 4.1.6 [23rd December 2026] =
 
 * Fixed: Customer text in widgets no longer runs shortcodes when Elementor's Element Caching is on
+* Fixed: Pagination and add-to-cart links no longer run shortcodes
+* Fixed: Slider settings are now checked at every level
 
 = 4.1.5 [7th December 2026] =
 
