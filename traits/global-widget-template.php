@@ -165,7 +165,10 @@ trait Global_Widget_Template
 	{
 		// $settings = $this->get_settings_for_display();
 		if (isset($settings['show_quick_view']) ? $settings['show_quick_view'] : true): ?>
-			<?php wp_nonce_field('ajax-usk-quick-view-nonce', 'usk-quick-view-modal-sc');
+			<?php
+			// No referer field: the quick view request does not read it, and core prints
+			// the request URL there with esc_url(), which can keep [ ] for do_shortcode().
+			wp_nonce_field('ajax-usk-quick-view-nonce', 'usk-quick-view-modal-sc', false);
 			?>
 			<a class="usk-action-btn usk-shoping-icon-quickview quick_view usk-view usk-btn" href="javascript:void(0)"
 				data-id="<?php echo absint($product_id); ?>"

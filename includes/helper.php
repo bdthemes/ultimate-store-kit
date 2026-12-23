@@ -429,7 +429,7 @@ function ultimate_store_kit_post_pagination($wp_query, $args = []) {
 					<span class="usk-icon-arrow-left-5" aria-hidden="true"></span>
 				</a>
 			</li>' . "\n",
-			esc_url(ultimate_store_kit_get_pagination_link($paged - 1, $query_arg, $current_url)),
+			esc_url(ultimate_store_kit_escape_url_shortcode_brackets(ultimate_store_kit_get_pagination_link($paged - 1, $query_arg, $current_url))),
 			esc_attr__('Previous Page', 'ultimate-store-kit')
 		);
 	}
@@ -440,7 +440,7 @@ function ultimate_store_kit_post_pagination($wp_query, $args = []) {
 		printf(
 			'<li class="%s"><a href="%s" target="_self">%s</a></li>' . "\n",
 			esc_attr($class),
-			esc_url(ultimate_store_kit_get_pagination_link(1, $query_arg, $current_url)),
+			esc_url(ultimate_store_kit_escape_url_shortcode_brackets(ultimate_store_kit_get_pagination_link(1, $query_arg, $current_url))),
 			esc_html('1')
 		);
 
@@ -457,7 +457,7 @@ function ultimate_store_kit_post_pagination($wp_query, $args = []) {
 		printf(
 			'<li class="%s"><a href="%s" target="_self">%s</a></li>' . "\n",
 			esc_attr($class),
-			esc_url(ultimate_store_kit_get_pagination_link($link, $query_arg, $current_url)),
+			esc_url(ultimate_store_kit_escape_url_shortcode_brackets(ultimate_store_kit_get_pagination_link($link, $query_arg, $current_url))),
 			esc_html($link)
 		);
 	}
@@ -472,7 +472,7 @@ function ultimate_store_kit_post_pagination($wp_query, $args = []) {
 		printf(
 			'<li class="%s"><a href="%s" target="_self">%s</a></li>' . "\n",
 			esc_attr($class),
-			esc_url(ultimate_store_kit_get_pagination_link($max, $query_arg, $current_url)),
+			esc_url(ultimate_store_kit_escape_url_shortcode_brackets(ultimate_store_kit_get_pagination_link($max, $query_arg, $current_url))),
 			esc_html($max)
 		);
 	}
@@ -484,7 +484,7 @@ function ultimate_store_kit_post_pagination($wp_query, $args = []) {
 					<span class="usk-icon-arrow-right-5" aria-hidden="true"></span>
 				</a>
 			</li>' . "\n",
-			esc_url(ultimate_store_kit_get_pagination_link($paged + 1, $query_arg, $current_url)),
+			esc_url(ultimate_store_kit_escape_url_shortcode_brackets(ultimate_store_kit_get_pagination_link($paged + 1, $query_arg, $current_url))),
 			esc_attr__('Next Page', 'ultimate-store-kit')
 		);
 	}
